@@ -164,8 +164,8 @@ input[type=range]{width:100%;accent-color:var(--sky);height:28px}
 .load svg text{font-family:var(--f-display);font-variant-numeric:tabular-nums}
 .bub{transform-box:fill-box;transform-origin:center;transition:transform .7s var(--ease)}
 .dot-g{transition:transform .7s var(--ease)}
-.seg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface-2);border-radius:14px;padding:4px}
-.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:10px;background:var(--surface);
+.seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));background:var(--surface-2);border-radius:14px;padding:4px}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n,4));border-radius:10px;background:var(--surface);
   box-shadow:0 2px 8px var(--shadow);transition:transform .5s var(--ease)}
 .sec.alt .seg{background:var(--surface-2)}
 .seg button{position:relative;z-index:1;border:0;background:none;color:var(--ink-2);font:inherit;font-size:.875rem;font-weight:600;line-height:1.35;padding:9px 4px;border-radius:10px;cursor:pointer;transition:color .3s}
@@ -245,6 +245,37 @@ input[type=range]{width:100%;accent-color:var(--sky);height:28px}
 footer{padding-block:48px 64px;border-top:1px solid var(--line);font-size:.875rem;color:var(--ink-2)}
 footer .wrap{display:grid;gap:10px;max-width:1080px}
 
+/* 3D viewer */
+.stage{position:relative;border-radius:var(--r-media);overflow:hidden;aspect-ratio:16/10;max-width:100%;
+  background:radial-gradient(120% 95% at 50% 12%,var(--surface) 0%,var(--surface-2) 100%)}
+.stage model-viewer{position:absolute;inset:0;width:100%;height:100%;--poster-color:transparent;--progress-bar-color:transparent}
+.mv-prog{position:absolute;left:0;right:0;top:0;height:3px}
+.mv-prog i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s var(--ease),opacity .6s}
+.mv-fallback{display:none;position:absolute;inset:0}
+.mv-fallback img{width:100%;height:100%;object-fit:cover}
+.mv-fallback p{position:absolute;left:16px;bottom:16px;margin:0;padding:6px 12px;border-radius:999px;background:var(--nav);font-size:.875rem}
+model-viewer:not(:defined) .mv-fallback,.stage.failed .mv-fallback{display:block}
+.hs{display:block;width:12px;height:12px;padding:0;border:0;border-radius:50%;background:var(--ink);cursor:default;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--surface) 70%,transparent);transition:opacity .35s var(--ease)}
+.hs span{position:absolute;left:20px;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:var(--f-body);font-size:.8125rem;font-weight:600;
+  line-height:1.4;padding:4px 11px;border-radius:999px;color:var(--ink);background:var(--nav);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hs.flip span{left:auto;right:20px}
+.no-labels .hs{opacity:0;pointer-events:none}
+.mv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px}
+.mv-bar .seg{--n:3;flex:1 1 320px;max-width:460px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:0;font:inherit;font-size:.875rem;font-weight:600;color:var(--ink-2);background:var(--surface-2);padding:8px 14px;border-radius:999px;cursor:pointer;
+  transition:color .25s,background .25s,transform .2s var(--ease)}
+.pill:hover{color:var(--ink)} .pill:active{transform:scale(.95)}
+.pill[aria-pressed="true"]{color:var(--surface);background:var(--ink)}
+.mv-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:22px 0 0}
+.mv-info div{border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.mv-info dt{font-size:.8125rem;color:var(--ink-2)}
+.mv-info dd{margin:2px 0 0;font-family:var(--f-display);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mv-info dd small{display:block;font-family:var(--f-body);font-weight:400;font-size:.8125rem;color:var(--ink-2);letter-spacing:0}
+.mv-cap{margin-top:12px;color:var(--ink-2);font-size:.9375rem}
+
 /* motion: one load sequence + scroll-linked media, all off for reduced motion */
 @media (prefers-reduced-motion: no-preference){
   html{scroll-behavior:smooth}
@@ -267,6 +298,8 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
   .test .facts{grid-column:1/-1}
   .brake,.load,.speed,.mat,.foot,.lessons,.verdict{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage{aspect-ratio:4/5}
+  .mv-info{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width: 520px){
   .links a{padding:6px 8px}
@@ -282,6 +315,7 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
   <div class="wrap">
     <a class="brand" href="#top">TR2027 v2</a>
     <div class="links">
+      <a href="#model">3D</a>
       <a href="#tests">ผลทดสอบ</a>
       <a href="#clips">คลิป</a>
       <a href="#brake">เบรก</a>
@@ -312,6 +346,54 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
     </dl>
   </div>
 </header>
+
+<section class="sec" id="model" style="padding-top:clamp(24px,4vw,48px)">
+  <div class="wrap">
+    <div class="head">
+      <h2>หมุนดูหุ่นได้รอบตัว</h2>
+      <p>โมเดล 3 มิติจากการจำลองจริง ทุกชิ้นมาจาก CAD ลากเพื่อหมุน เลื่อนลูกกลิ้งหรือจีบนิ้วเพื่อซูม แล้วเลือกท่าและมุมมองด้านล่าง</p>
+    </div>
+    <div class="body">
+      <div class="stage" id="stage">
+        <model-viewer id="mv" camera-controls touch-action="pan-y" interaction-prompt="none"
+          environment-image="neutral" exposure="1.05" shadow-intensity="1" shadow-softness="0.9"
+          camera-orbit="48deg 66deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 98deg auto"
+          auto-rotate auto-rotate-delay="4000" rotation-per-second="9deg" alt="โมเดล 3 มิติของหุ่น TR2027 v2">
+          <div slot="progress-bar" class="mv-prog"><i id="mvProg"></i></div>
+          <button class="hs" slot="hotspot-ebplate" data-position="0m 0m 0m" type="button" tabindex="-1"><span>แผ่นคีบ EB รังผึ้ง + โฟม</span></button>
+          <button class="hs" slot="hotspot-skyplate" data-position="0m 0m 0m" type="button" tabindex="-1"><span>แผ่นคีบ Sky</span></button>
+          <button class="hs flip" slot="hotspot-mast" data-position="0m 0m 0m" type="button" tabindex="-1"><span>เสาลิฟต์ cascade 2 ท่อน</span></button>
+          <button class="hs" slot="hotspot-car" data-position="0m 0m 0m" type="button" tabindex="-1"><span>แคร่ + ปากคีบเกลียว T8</span></button>
+          <button class="hs" slot="hotspot-wheel" data-position="0m 0m 0m" type="button" tabindex="-1"><span>ล้อ omni Nexus 127 มม.</span></button>
+          <button class="hs flip" slot="hotspot-ballast" data-position="0m 0m 0m" type="button" tabindex="-1"><span>ตุ้มถ่วงเหล็ก 2.91 กก.</span></button>
+          <button class="hs" slot="hotspot-load" data-position="0m 0m 0m" type="button" tabindex="-1"><span id="loadLabel">ของที่ถือ</span></button>
+          <div class="mv-fallback"><img src="media/shot_ta.png" alt="ภาพหุ่นถือกองขึ้นทางลาดไปที่ TA"><p>เบราว์เซอร์นี้เปิดโมเดล 3 มิติไม่ได้</p></div>
+        </model-viewer>
+      </div>
+      <div class="mv-bar">
+        <div class="seg" role="group" aria-label="เลือกท่า" id="mvSeg">
+          <span class="seg-ind"></span>
+          <button type="button" aria-pressed="false" data-s="start">ท่าเริ่ม</button>
+          <button type="button" aria-pressed="true" data-s="carry">ขนของ</button>
+          <button type="button" aria-pressed="false" data-s="mustika">ถือ Mustika</button>
+        </div>
+        <div class="pills" role="group" aria-label="มุมมอง" id="mvViews">
+          <button class="pill" type="button" aria-pressed="true" data-o="48deg 66deg auto">เฉียง</button>
+          <button class="pill" type="button" aria-pressed="false" data-o="90deg 82deg auto">หน้า</button>
+          <button class="pill" type="button" aria-pressed="false" data-o="180deg 82deg auto">ข้าง</button>
+          <button class="pill" type="button" aria-pressed="false" data-o="90deg 0deg auto">บน</button>
+        </div>
+        <button class="pill" type="button" aria-pressed="true" id="mvLabels">ชื่อชิ้นส่วน</button>
+      </div>
+      <dl class="mv-info">
+        <div><dt>ขนาดท่านี้ รวมของที่ถือ (ยาว × กว้าง × สูง)</dt><dd id="mvSize">–<small id="mvRule"></small></dd></div>
+        <div><dt>ความสูงลิฟต์ z_h</dt><dd id="mvZh">–</dd></div>
+        <div><dt>ถืออยู่</dt><dd id="mvHold">–</dd></div>
+      </dl>
+      <p class="mv-cap" id="mvCap">–</p>
+    </div>
+  </div>
+</section>
 
 <section class="sec alt" id="tests">
   <div class="wrap">
@@ -698,6 +780,7 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
   </div>
 </footer>
 
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -876,7 +959,7 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
     };
     requestAnimationFrame(step);
   };
-  const segBtns = [...document.querySelectorAll('.seg button')];
+  const segBtns = [...document.querySelectorAll('#load .seg button')];
   const setLoad = i => {
     const L = LOADS[i], S = L.fl + L.fr + L.bl + L.br;
     segBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
@@ -899,6 +982,117 @@ footer .wrap{display:grid;gap:10px;max-width:1080px}
   };
   segBtns.forEach((b, i) => b.addEventListener('click', () => setLoad(i)));
   setLoad(2);
+
+  /* ---------- 3D viewer (model-viewer) ---------- */
+  const mv = $('#mv'), stage = $('#stage');
+  const POSES = {
+    start: { cap: 'ท่าเริ่มเกม แผ่นพับนอนเหนือฐาน ทั้งหุ่นต้องอยู่ในกรอบ 700 มม.', rule: [700, 700, 700], hold: 'ไม่มี' },
+    carry: { cap: 'ถือ Earth Block 2 ชั้นกับ Sky 1 ก้อน ยกแคร่ไว้ที่ 285 มม. ก่อนขึ้นทางลาด', rule: [1400, 1000, 1200], hold: 'EB 2 ก้อน + Sky 1 ก้อน', load: 'Earth Block 2 ชั้น' },
+    mustika: { cap: 'หนีบลูก Mustika ยกพ้นหลุมแล้วถอยออกจากเสา', rule: [1400, 1000, 1200], hold: 'ลูก Mustika', load: 'ลูก Mustika' }
+  };
+  const poseInfo = {};
+  const mvBtns = [...document.querySelectorAll('#mvSeg button')], viewBtns = [...document.querySelectorAll('#mvViews .pill')];
+  let pose = 'carry';
+  const showPoseInfo = () => {
+    const I = poseInfo[pose], S = POSES[pose];
+    $('#mvCap').textContent = S.cap;
+    $('#mvHold').textContent = S.hold;
+    if (!I) return;
+    $('#mvSize').firstChild.textContent = `${I.size_mm.length} × ${I.size_mm.width} × ${I.size_mm.height} มม.`;
+    $('#mvRule').textContent = `กติกา ≤ ${S.rule.join(' × ')}`;
+    $('#mvZh').textContent = `${Math.round(I.zh)} มม.`;
+    if (!mv.updateHotspot) return;
+    const B = I.bodies, held = I.carried.find(n => n.startsWith(pose === 'mustika' ? 'Mustika' : 'EarthBlock'));
+    const spots = { ebplate: B.strip_eb_b_0, skyplate: B.strip_sky_a_0, mast: B.s1, car: B.car, wheel: B.wheel_FR,
+      ballast: [-0.269, 0.085, 0],   // steel block between the rear braces (CAD x -298..-240, z 38..132 mm)
+      load: held ? B[held] : null };
+    $('#loadLabel').textContent = S.load || '';
+    for (const k in spots) {
+      const el = mv.querySelector(`[slot="hotspot-${k}"]`), p = spots[k];
+      el.hidden = !p;
+      if (p) mv.updateHotspot({ name: `hotspot-${k}`, position: `${p[0]}m ${p[1]}m ${p[2]}m` });
+    }
+  };
+  Promise.all(Object.keys(POSES).map(s => fetch(`media/tr_${s}.json`).then(r => r.json()).then(j => { poseInfo[s] = j; }).catch(() => {})))
+    .then(() => customElements.whenDefined('model-viewer')).then(showPoseInfo);
+  showPoseInfo();
+  // Model bytes: the .glb where the host serves it (GitHub Pages), else the same bytes as base64 in tr_<pose>_model.json
+  // (claude.ai artifacts do not serve .glb). Either way model-viewer gets a blob: URL. Download is 0-90% of the bar.
+  const bar = $('#mvProg');
+  const setBar = p => { bar.style.width = `${p * 100}%`; bar.style.opacity = p >= 1 ? 0 : 1; };
+  const readBody = async (r, est, onp) => {   // no Content-Length on json, so progress runs against the expected size
+    const reader = r.body.getReader(), parts = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); n += value.length;
+      if (onp) onp(Math.min(n / est, 1));
+    }
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const v of parts) { out.set(v, o); o += v.length; }
+    return out;
+  };
+  const isGlb = b => b.length > 12 && b[0] === 0x67 && b[1] === 0x6c && b[2] === 0x54 && b[3] === 0x46;   // "glTF"
+  const models = {};
+  const loadModel = (s, onp) => models[s] ||= (async () => {
+    const mb = (poseInfo[s] && poseInfo[s].mb) || 2.4;
+    let bytes = null;
+    try {
+      const r = await fetch(`media/tr_${s}.glb`);
+      if (r.ok) { const b = await readBody(r, mb * 1e6, onp); if (isGlb(b)) bytes = b; }
+    } catch (e) { /* not served here: use the base64 copy */ }
+    if (!bytes) {
+      const r = await fetch(`media/tr_${s}_model.json`);
+      if (!r.ok) throw new Error(`model ${s}: HTTP ${r.status}`);
+      const j = JSON.parse(new TextDecoder().decode(await readBody(r, mb * 1e6 * 4 / 3, onp)));
+      const bin = atob(j.glb);
+      bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    }
+    return URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  })();
+  const showModel = s => {
+    setBar(0.02);
+    loadModel(s, p => setBar(0.02 + 0.88 * p))
+      .then(u => { if (pose === s) mv.src = u; })
+      .catch(err => { console.error(err); delete models[s]; stage.classList.add('failed'); setBar(1); });
+  };
+  showModel(pose);
+  mv.addEventListener('load', () => {
+    stage.classList.remove('failed');
+    showPoseInfo();
+    Object.keys(POSES).forEach(s => { if (s !== pose) loadModel(s).catch(() => { delete models[s]; }); });   // fetch the other poses for quick switching
+  });
+  mv.addEventListener('error', () => stage.classList.add('failed'));
+  mv.addEventListener('progress', e => setBar(0.9 + 0.1 * e.detail.totalProgress));
+  mvBtns.forEach((b, i) => b.addEventListener('click', () => {
+    pose = b.dataset.s;
+    mvBtns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $('#mvSeg .seg-ind').style.transform = `translateX(${i * 100}%)`;
+    showModel(pose);
+    showPoseInfo();
+  }));
+  $('#mvSeg .seg-ind').style.transform = 'translateX(100%)';
+  const setView = o => {   // attributes, not properties: a newly loaded model resets the camera to the attributes
+    mv.setAttribute('camera-orbit', o);
+    mv.setAttribute('camera-target', 'auto auto auto');
+    if (reduce && mv.jumpCameraToGoal) mv.jumpCameraToGoal();
+  };
+  viewBtns.forEach(b => b.addEventListener('click', () => {
+    viewBtns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    mv.removeAttribute('auto-rotate');
+    setView(b.dataset.o);
+  }));
+  mv.addEventListener('camera-change', e => {
+    if (e.detail.source === 'user-interaction') viewBtns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+  });
+  $('#mvLabels').addEventListener('click', e => {
+    const on = stage.classList.toggle('no-labels');
+    e.currentTarget.setAttribute('aria-pressed', on ? 'false' : 'true');
+  });
+  if (reduce) mv.removeAttribute('auto-rotate');
 
   /* ---------- sweep ---------- */
   // [case, seed, ok, note]
