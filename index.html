@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ผลทดสอบหุ่น TR สำหรับ ABU Robocon 2027 ใน MuJoCo: 44/44 ข้อผ่าน คลิปทดสอบ เกณฑ์ทิ่ม น้ำหนักลงล้อ ความเร็ว ความทนทาน และวัสดุ">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ผลทดสอบ TR2027 v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: Apple-style product story. Sticky glass nav, centered hero (headline over a rounded sim video), then chapters
+   on alternating bands, each = one big headline + one visual you can play with + compact facts. Content max 1080 px. */
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --surface-2:#e9ebf0; --ink:#14161b; --ink-2:#596070; --line:#d9dce4;
+  --sky:#1a5fd8;            /* Sky Block blue: links, controls, firmware line */
+  --eb:#c42b26;             /* Earth Block red: robot data marks */
+  --pass:#167a37; --limit:#965800; --fail:#c8322a;
+  --nav:rgba(243,244,247,.74); --media:#1c2030; --shadow:rgba(20,22,27,.10);
+  --f-display:"Inter Tight","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Anuphan","Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --r-media:28px; --r-panel:22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#06070a; --surface:#111318; --surface-2:#1a1d24; --ink:#f0f2f5; --ink-2:#9aa1ae; --line:#262a33;
+  --sky:#5c9cff; --eb:#ff5e53; --pass:#3dd06c; --limit:#ffb347; --fail:#ff6c61;
+  --nav:rgba(6,7,10,.72); --media:#0d0f16; --shadow:rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#06070a; --surface:#111318; --surface-2:#1a1d24; --ink:#f0f2f5; --ink-2:#9aa1ae; --line:#262a33;
+  --sky:#5c9cff; --eb:#ff5e53; --pass:#3dd06c; --limit:#ffb347; --fail:#ff6c61;
+  --nav:rgba(6,7,10,.72); --media:#0d0f16; --shadow:rgba(0,0,0,.5); color-scheme:dark}
+
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1.0625rem;line-height:1.7;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nav)}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700}
+p{margin:0}
+a{color:var(--sky);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2.5px solid var(--sky);outline-offset:3px;border-radius:8px}
+.num{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--nav);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:52px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.125rem;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+.links::-webkit-scrollbar{display:none}
+.links a{color:var(--ink-2);font-size:.875rem;white-space:nowrap;padding:6px 10px;border-radius:999px;transition:color .2s,background .2s}
+.links a:hover{color:var(--ink);text-decoration:none}
+.links a[aria-current="true"]{color:var(--ink);background:var(--surface-2)}
+
+/* hero */
+.hero{padding-block:clamp(48px,9vw,104px) clamp(40px,6vw,72px);text-align:center}
+.hero-name{font-family:var(--f-display);font-weight:600;font-size:clamp(1.125rem,2vw,1.375rem);color:var(--eb)}
+.hero h1{font-size:clamp(2.6rem,7.4vw,5.6rem);line-height:1.12;letter-spacing:-.025em;margin-top:10px}
+.hero h1 .w{display:inline-block}
+.lede{max-width:40em;margin:22px auto 0;font-size:clamp(1.0625rem,1.9vw,1.3125rem);color:var(--ink-2);line-height:1.65}
+.hero-media{margin-top:clamp(36px,6vw,64px)}
+.frame{position:relative;margin:0;border-radius:var(--r-media);overflow:hidden;background:var(--media);aspect-ratio:16/9;max-width:100%;
+  box-shadow:0 30px 80px -30px var(--shadow)}
+.frame video,.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.frame-cap{margin-top:14px;font-size:.875rem;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin:clamp(40px,6vw,64px) 0 0;text-align:left}
+.stat{border-top:1px solid var(--line);padding-top:16px;min-width:0}
+.stat dd{margin:0;font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,4.4vw,3rem);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat dd small{font-size:.45em;font-weight:600;letter-spacing:0;margin-left:4px;color:var(--ink-2)}
+.stat dt{margin-top:8px;font-weight:600}
+.stat .sub{font-size:.875rem;color:var(--ink-2);line-height:1.5}
+
+/* sections */
+.sec{padding-block:clamp(72px,10vw,128px)}
+.sec.alt{background:var(--surface)}
+.head{max-width:44em}
+.head h2{font-size:clamp(2rem,4.8vw,3.5rem);line-height:1.15;letter-spacing:-.02em}
+.head p{margin-top:18px;font-size:clamp(1.0625rem,1.7vw,1.25rem);color:var(--ink-2)}
+.body{margin-top:clamp(36px,5vw,56px)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;font-size:.8125rem;font-weight:600;line-height:1.6;white-space:nowrap;
+  background:color-mix(in srgb,currentColor 12%,transparent)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pass{color:var(--pass)} .limit{color:var(--limit)} .fail{color:var(--fail)}
+.note{font-size:.875rem;color:var(--ink-2);line-height:1.6}
+.panel{background:var(--surface);border-radius:var(--r-panel);padding:clamp(20px,3vw,32px)}
+.sec.alt .panel{background:var(--bg)}
+
+/* tests */
+.tests{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.test{display:grid;grid-template-columns:minmax(0,1.05fr) 132px minmax(0,1.45fr);gap:8px 32px;padding-block:26px;border-top:1px solid var(--line);align-items:start}
+.test h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.01em}
+.test .what{color:var(--ink-2);font-size:.9375rem;margin-top:4px}
+.score{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.score b{font-family:var(--f-display);font-size:2.25rem;line-height:1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.9375rem}
+.facts li{padding-left:16px;position:relative}
+.facts li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.facts li.lim::before{background:var(--limit)}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
+.foot h3{font-size:1.125rem;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink-2);font-size:.8125rem}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-display);white-space:nowrap;padding-right:0;padding-left:12px}
+.tscroll{overflow-x:auto;min-width:0}
+
+/* clips */
+.reel-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.reel-bar .count{margin-right:auto;color:var(--ink-2);font-size:.9375rem}
+.rbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;
+  transition:background .2s,transform .2s var(--ease),opacity .2s}
+.rbtn:hover{background:var(--line)} .rbtn:active{transform:scale(.92)} .rbtn:disabled{opacity:.35;cursor:default}
+.rbtn svg{width:18px;height:18px}
+.reel{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,780px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;padding-bottom:6px;min-width:0;overscroll-behavior-x:contain}
+.reel::-webkit-scrollbar{display:none}
+.slide{scroll-snap-align:start;margin:0;min-width:0;transition:opacity .5s var(--ease)}
+.slide.away{opacity:.5}
+.slide figcaption{padding:16px 4px 0}
+.slide .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.slide h3{font-size:1.25rem;letter-spacing:-.01em;line-height:1.35}
+.slide .dur{margin-left:auto;color:var(--ink-2);font-size:.875rem;font-variant-numeric:tabular-nums}
+.slide p{color:var(--ink-2);font-size:.9375rem;margin-top:4px}
+.frame.v{box-shadow:none}
+.frame.v video{object-fit:contain}
+
+/* brake chart */
+.brake{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.chart-scroll{overflow-x:auto;min-width:0}
+.chart{display:block;width:100%;min-width:540px;height:auto}
+.chart text{font-family:var(--f-body);fill:var(--ink-2);font-size:12.5px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .tip{fill:none;stroke:var(--eb);stroke-width:3;stroke-linecap:round}
+.chart .grip{fill:none;stroke:var(--limit);stroke-width:2;stroke-dasharray:6 6}
+.chart .cap{fill:none;stroke:var(--sky);stroke-width:3;stroke-linejoin:round}
+.chart .gap{fill:var(--eb);fill-opacity:.12}
+.chart .pt{fill:var(--eb)}
+.chart .meas-cap{fill:var(--surface);stroke:var(--sky);stroke-width:2.5}
+.chart .meas-grip{fill:var(--surface);stroke:var(--limit);stroke-width:2.5}
+.sec.alt .chart .meas-cap,.sec.alt .chart .meas-grip{fill:var(--bg)}
+.chart .cur{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4;opacity:.55}
+.chart .lbl-strong{fill:var(--ink);font-weight:600}
+.chart .cur-g{transition:transform .35s var(--ease)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:.875rem;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:3px;border-radius:2px;background:currentColor;display:inline-block}
+.sw.dash{background:repeating-linear-gradient(90deg,var(--limit) 0 5px,transparent 5px 9px)}
+.ctl{display:flex;flex-direction:column;gap:18px}
+.ctl label{font-weight:600}
+.zh-val{font-family:var(--f-display);font-weight:700;font-size:2.5rem;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.zh-val small{font-size:.4em;font-weight:600;color:var(--ink-2);margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--sky);height:28px}
+.read{display:grid;gap:10px;margin:0}
+.read div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.9375rem}
+.read dt{color:var(--ink-2)} .read dd{margin:0;font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+
+/* wheel loads */
+.load{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.load svg{display:block;width:100%;max-width:520px;margin-inline:auto;height:auto}
+.load svg text{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.bub{transform-box:fill-box;transform-origin:center;transition:transform .7s var(--ease)}
+.dot-g{transition:transform .7s var(--ease)}
+.seg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface-2);border-radius:14px;padding:4px}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:10px;background:var(--surface);
+  box-shadow:0 2px 8px var(--shadow);transition:transform .5s var(--ease)}
+.sec.alt .seg{background:var(--surface-2)}
+.seg button{position:relative;z-index:1;border:0;background:none;color:var(--ink-2);font:inherit;font-size:.875rem;font-weight:600;line-height:1.35;padding:9px 4px;border-radius:10px;cursor:pointer;transition:color .3s}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.meters{display:grid;gap:16px;margin-top:24px}
+.meter .top{display:flex;justify-content:space-between;font-size:.9375rem}
+.meter .top b{font-family:var(--f-display);font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;border-radius:inherit;background:var(--eb);transition:width .7s var(--ease)}
+.track i.blue{background:var(--sky)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.kv div{border-top:1px solid var(--line);padding-top:10px}
+.kv span{display:block;font-size:.8125rem;color:var(--ink-2)}
+.kv b{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* speed */
+.speed{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.bars{display:grid;gap:16px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 14px;align-items:center}
+.bar .lab{grid-column:1/-1;font-size:.9375rem}
+.bar .lab span{color:var(--ink-2)}
+.bar .tr{position:relative;height:14px;border-radius:999px;background:var(--surface-2)}
+.bar .tr i{position:absolute;top:0;bottom:0;left:0;border-radius:inherit;background:var(--ink-2);width:calc(var(--v) / 4 * 100%)}
+.bar .tr i.hl{background:var(--eb)}
+.bar .tr i.rng{left:calc(var(--a) / 4 * 100%);width:calc((var(--b) - var(--a)) / 4 * 100%);background:var(--eb);opacity:.55}
+.bar b{font-family:var(--f-display);font-variant-numeric:tabular-nums;text-align:right}
+.axis{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:14px;margin-top:6px}
+.axis div{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.drive{display:grid;gap:0}
+.drive div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-block:12px}
+.drive div:first-child{border-top:0;padding-top:0}
+.drive span{color:var(--ink-2);font-size:.9375rem}
+.drive b{font-family:var(--f-display);font-variant-numeric:tabular-nums;text-align:right}
+.verdict{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.verdict h3{font-size:1.125rem;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.verdict ul{margin:0;padding-left:1.1em;display:grid;gap:8px;font-size:.9375rem}
+.verdict .sum{grid-column:1/-1;font-size:1.0625rem}
+
+/* realism */
+.fix td:nth-child(2){color:var(--fail);font-variant-numeric:tabular-nums}
+.fix td:nth-child(3){color:var(--pass);font-variant-numeric:tabular-nums;font-weight:600}
+
+/* sweep */
+.sweep{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.case{border-radius:16px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0}
+.sec.alt .case{background:var(--bg)}
+.case .t{font-weight:600;line-height:1.4}
+.case .d{font-size:.8125rem;color:var(--ink-2);line-height:1.5}
+.case.bad{box-shadow:inset 0 0 0 1.5px var(--fail)}
+.lessons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:28px}
+.lessons h3{font-size:1.125rem;margin-bottom:8px}
+
+/* materials */
+.mat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.mlist{margin:0;display:grid;gap:0}
+.mlist div{border-top:1px solid var(--line);padding-block:14px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px}
+.mlist div:first-child{border-top:0;padding-top:0}
+.mlist dt{font-weight:600}
+.mlist dd{margin:0;color:var(--ink-2);font-size:.9375rem}
+.mass{margin-top:28px}
+.stack{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--surface-2);margin-top:12px}
+.stack i{display:block;height:100%}
+.stack .a{background:var(--ink-2)} .stack .b{background:var(--eb)} .stack .c{background:var(--limit)}
+.mkeys{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.875rem;color:var(--ink-2)}
+.mkeys span{display:inline-flex;align-items:center;gap:8px}
+.mkeys i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.total td{font-weight:700;border-bottom:0}
+.price-note{margin-top:12px}
+.shot{margin-top:20px}
+
+/* to measure */
+.todo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.todo li{background:var(--surface);border-radius:16px;padding:16px 18px;min-width:0}
+.sec.alt .todo li{background:var(--bg)}
+.todo b{display:block;margin-bottom:4px}
+.todo span{font-size:.9375rem;color:var(--ink-2)}
+footer{padding-block:48px 64px;border-top:1px solid var(--line);font-size:.875rem;color:var(--ink-2)}
+footer .wrap{display:grid;gap:10px;max-width:1080px}
+
+/* motion: one load sequence + scroll-linked media, all off for reduced motion */
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  .hero-name,.hero h1 .w,.lede,.hero-media,.stats{animation:rise 1s var(--ease) both}
+  .hero h1 .w:nth-child(1){animation-delay:.06s} .hero h1 .w:nth-child(2){animation-delay:.14s} .hero h1 .w:nth-child(3){animation-delay:.22s}
+  .lede{animation-delay:.3s} .hero-media{animation-delay:.38s;animation-duration:1.3s} .stats{animation-delay:.6s}
+  @keyframes rise{from{opacity:0;transform:translateY(28px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+  @supports (animation-timeline: view()){
+    .hero-media .frame{animation:settle linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
+    @keyframes settle{from{transform:scale(.9)}to{transform:scale(1)}}
+    .rise-in{animation:fadein linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    @keyframes fadein{from{opacity:.3;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+  }
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important}}
+
+/* narrow */
+@media (max-width: 860px){
+  .test{grid-template-columns:minmax(0,1fr) auto}
+  .test .facts{grid-column:1/-1}
+  .brake,.load,.speed,.mat,.foot,.lessons,.verdict{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 520px){
+  .links a{padding:6px 8px}
+  .mlist div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .kv b{font-size:1.25rem}
+  .reel{grid-auto-columns:92%}
+}
+</style>
+
+</head>
+<body>
+<nav class="nav" aria-label="ส่วนของหน้า">
+  <div class="wrap">
+    <a class="brand" href="#top">TR2027 v2</a>
+    <div class="links">
+      <a href="#tests">ผลทดสอบ</a>
+      <a href="#clips">คลิป</a>
+      <a href="#brake">เบรก</a>
+      <a href="#load">น้ำหนักลงล้อ</a>
+      <a href="#speed">ความเร็ว</a>
+      <a href="#sweep">ความทนทาน</a>
+      <a href="#materials">วัสดุ</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="hero-name">TR2027 v2</p>
+    <h1><span class="w">ยกสองชั้น</span> <span class="w">ขึ้นทางลาด</span> <span class="w">วางลง TA</span></h1>
+    <p class="lede">หุ่น TR สำหรับ ABU Robocon 2027 จำลองทั้งตัวใน MuJoCo จากโมเดล CAD จริง ทั้งชิ้นส่วน มวล ล้อ และมอเตอร์ แล้วทดสอบครบ 6 ชุด ตั้งแต่หยิบกล่อง ขึ้นทางลาด เบรก จนถึงวิ่งเต็มสปีด</p>
+    <div class="hero-media">
+      <figure class="frame">
+        <video id="heroVid" autoplay muted loop playsinline preload="auto" poster="media/shot_ta.png" src="media/loop_carry.mp4" aria-label="หุ่นถือ Earth Block 2 ชั้นกับ Sky Block ขึ้นทางลาดไปที่ Transfer Area"></video>
+      </figure>
+      <p class="frame-cap">ภาพจากการจำลองแบบเวลาจริง: ถือ Earth Block 2 ชั้นกับ Sky Block 1 ก้อน ขึ้นทางลาดไปวางบน Transfer Area</p>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dd>44/44</dd><dt>ข้อทดสอบผ่าน</dt><p class="sub">อีก 2 ข้อเป็นการลองเกินกฎเพื่อหาขอบ</p></div>
+      <div class="stat"><dd>21.1<small>กก.</small></dd><dt>น้ำหนักทั้งตัว</dt><p class="sub">เป้าไม่เกิน 25 กก.</p></div>
+      <div class="stat"><dd>2.92<small>m/s</small></dd><dt>ความเร็วสูงสุด</dt><p class="sub">ในจำลอง ที่สั่ง 3 m/s</p></div>
+      <div class="stat"><dd>15/18</dd><dt>เคสทนทานผ่านทุกข้อ</dt><p class="sub">เปลี่ยนค่าที่เดาไว้ทีละค่า</p></div>
+    </dl>
+  </div>
+</header>
+
+<section class="sec alt" id="tests">
+  <div class="wrap">
+    <div class="head">
+      <h2>ทดสอบ 6 ชุด ผ่านทั้ง 44 ข้อ</h2>
+      <p>ทุกข้อมีเกณฑ์ผ่านเป็นตัวเลข และทุกตัวเลขในหน้านี้อ่านจาก log ของการจำลอง ไม่ได้พิมพ์ใส่เอง</p>
+    </div>
+    <div class="body">
+      <ul class="tests">
+        <li class="test">
+          <div><h3>รอบงานเต็ม</h3><p class="what">เริ่มเกม หยิบ Sky หยิบ Earth Block 2 ชั้น ขึ้นทางลาด วางบน TA แล้วถอยลง</p></div>
+          <div class="score"><b>17/17</b><span class="chip pass">ผ่าน</span></div>
+          <ul class="facts">
+            <li>ตอนเริ่มอยู่ในกรอบ 677 × 686 × 698 มม. (กติกา ≤ 700)</li>
+            <li>หนีบ Sky 60 N ลื่นในปาก −0.3 มม. Sky อีก 11 ก้อนขยับ 0.0 มม.</li>
+            <li>หนีบ EB ก้อนละ 30 N ก้นลอย 108 มม. ห่างทางลาดอย่างน้อย 22 มม.</li>
+            <li>ล้อทั้ง 4 อยู่บน TA เหลือขอบ 26.5 มม. ฝั่งกล่อง และ 25.8 มม. ฝั่งล้อหลัง</li>
+          </ul>
+        </li>
+        <li class="test">
+          <div><h3>Sky ทั้งคอลัมน์</h3><p class="what">หยิบ ยก และวางคืน Sky 3 ตำแหน่งของคอลัมน์ตะวันตก</p></div>
+          <div class="score"><b>11/11</b><span class="chip pass">ผ่าน</span></div>
+          <ul class="facts">
+            <li>หนีบ 60 N ทุกตำแหน่ง</li>
+            <li>ก้อนข้างๆ ขยับ 0.0 มม.</li>
+            <li>วางคืนคลาดจากที่เดิม 0.9–1.0 มม.</li>
+          </ul>
+        </li>
+        <li class="test">
+          <div><h3>Mustika</h3><p class="what">เข้าหาเสา หนีบลูก ยกพ้นหลุม แล้วถอยออก</p></div>
+          <div class="score"><b>6/6</b><span class="chip pass">ผ่าน</span></div>
+          <ul class="facts">
+            <li>ลูกคลาดจากกลางเลน 4 มม. หนีบ 60 N</li>
+            <li>ก้นลูก 523 มม. พ้นขอบหลุม 21 มม.</li>
+            <li>ยกสุดพร้อมลูก 1009 × 751 × 1120 มม. (กติกา ≤ 1400 × 1000 × 1200)</li>
+          </ul>
+        </li>
+        <li class="test">
+          <div><h3>เบรกขณะถือของ</h3><p class="what">ถือ EB 2 ชั้น วิ่ง 2.9 m/s แล้วหยุด</p></div>
+          <div class="score"><b>4/4</b><span class="chip pass">ผ่าน</span><span class="chip limit">+1 LIMIT</span></div>
+          <ul class="facts">
+            <li>เฟิร์มแวร์สั่ง 4 m/s² ได้จริง 3.10 m/s² ล้อยก 1 มม.</li>
+            <li>หยุดฉุกเฉิน 4.29 m/s² (0.44 g) ล้อยก 2 มม. กองไม่หลุด</li>
+            <li>ยกสุดตามกฎ 2.5 m/s² ได้ 2.21 m/s² ล้อยก 0 มม.</li>
+            <li class="lim">LIMIT: หยุดฉุกเฉินตอนยกสุด 0.43 g ล้อหลังยก 13 มม. ไม่ล้ม</li>
+          </ul>
+        </li>
+        <li class="test">
+          <div><h3>ทิ่มตามความสูงลิฟต์</h3><p class="what">หยุดฉุกเฉินที่ลิฟต์ 3 ระดับ และบนทางลาด</p></div>
+          <div class="score"><b>4/4</b><span class="chip pass">ผ่าน</span><span class="chip limit">+1 LIMIT</span></div>
+          <ul class="facts">
+            <li>ยก 285 / 450 มม.: ล้อยก 2 / 3 มม.</li>
+            <li>ขึ้นทางลาดเฉียง ก้ม 9.7° ล้อยก 2 มม.</li>
+            <li>ถอยลงทางลาด 1.5 m/s แล้วหยุดฉุกเฉิน ล้อยก 3 มม.</li>
+            <li class="lim">LIMIT: ยก 640 มม. ได้ 0.43 g เทียบเกณฑ์ทิ่ม 0.44 g ล้อหลังยก 15 มม.</li>
+          </ul>
+        </li>
+        <li class="test">
+          <div><h3>วิ่ง</h3><p class="what">วิ่งตรง 3 m/s ไถลข้าง หมุนขณะวิ่ง แล้วจอดตรงจุด</p></div>
+          <div class="score"><b>2/2</b><span class="chip pass">ผ่าน</span></div>
+          <ul class="facts">
+            <li>สูงสุด 2.92 m/s วิ่งตรง 8.76 ม. ใน 3.69 วิ</li>
+            <li>ไถลข้าง 3.35 ม. ใน 2.90 วิ</li>
+            <li>จอดค้าง 0.5 วิ แล้วคลาด 1.3–2.4 มม. ล้อไม่ยก</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="foot">
+        <div class="panel">
+          <h3>LIMIT คืออะไร</h3>
+          <p class="note">คือการลองเกินกฎใช้งานโดยตั้งใจ เพื่อดูว่าขอบอยู่ตรงไหน บันทึกค่าไว้ ไม่นับเป็นผ่านหรือไม่ผ่าน ทั้งสองข้อเป็นการหยุดฉุกเฉินตอนยกกองสูงสุด ซึ่งหุ่นไม่ล้มและกองไม่หลุด แต่ล้อหลังยก จึงตั้งกฎเฟิร์มแวร์ไว้ไม่ให้ทำ</p>
+          <h3 style="margin-top:20px">ชิ้นส่วนทะลุกันไหม</h3>
+          <p class="note">ตรวจด้วยสามเหลี่ยมจริงของ mesh ทุก 0.5 วิ ในรอบงานเต็ม Sky ทั้งคอลัมน์ และ Mustika ไม่มีคู่ไหนจมกันเกิน 2 มม.</p>
+        </div>
+        <div class="panel">
+          <h3>เทียบกับ Unity</h3>
+          <div class="tscroll">
+            <table>
+              <thead><tr><th>ค่า</th><th class="n">Unity</th><th class="n">MuJoCo</th></tr></thead>
+              <tbody>
+                <tr><td>แรงหนีบ Sky</td><td class="n">44–45 N</td><td class="n">60 N</td></tr>
+                <tr><td>แรงหนีบ EB ต่อก้อน</td><td class="n">29 / 30 N</td><td class="n">30 / 30 N</td></tr>
+                <tr><td>ก้น EB / ห่างทางลาด</td><td class="n">109 / 21 มม.</td><td class="n">108 / 22 มม.</td></tr>
+                <tr><td>เบรกเฟิร์มแวร์ 4 m/s²</td><td class="n">2.68 m/s²</td><td class="n">3.10 m/s²</td></tr>
+                <tr><td>หยุดฉุกเฉิน</td><td class="n">0.41 g</td><td class="n">0.44 g</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note" style="margin-top:12px">สองตัวจำลองใช้โมเดลและสนามชุดเดียวกัน ผ่านทุกเกณฑ์ทั้งคู่</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="clips">
+  <div class="wrap">
+    <div class="head">
+      <h2>ดูคลิปทดสอบ</h2>
+      <p>12 คลิปจากการจำลอง มีตัวเลขสดบนจอ และมุมขวาล่างเป็นภาพขยายปากคีบจากด้านบนตอนหนีบ เลื่อนซ้ายขวา หรือกดลูกศรบนคีย์บอร์ด</p>
+    </div>
+    <div class="body">
+      <div class="reel-bar">
+        <span class="count num" id="reelCount" aria-live="polite">1 / 12</span>
+        <button class="rbtn" id="prev" type="button" aria-label="คลิปก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="rbtn" id="next" type="button" aria-label="คลิปถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="reel" id="reel" tabindex="0" aria-label="คลิปทดสอบ"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="brake">
+  <div class="wrap">
+    <div class="head">
+      <h2>เบรกแรงได้แค่ไหน ก่อนจะทิ่ม</h2>
+      <p>ยิ่งยกกองสูง จุดศูนย์ถ่วงยิ่งสูง เบรกได้น้อยลงก่อนล้อหลังจะยก พอยกสุด เกณฑ์ทิ่มเหลือ 0.44 g เท่ากับแรงเบรกสูงสุดที่ล้อยึดพื้นได้ จึงตั้งกฎเฟิร์มแวร์ว่า ยกเกิน 450 มม. ให้ชะลอได้ไม่เกิน 2.5 m/s²</p>
+    </div>
+    <div class="body brake">
+      <div class="panel rise-in" style="min-width:0">
+        <div class="chart-scroll"><svg class="chart" id="tipChart" viewBox="0 0 640 360" role="img" aria-label="กราฟเกณฑ์ทิ่มเทียบความสูงลิฟต์: 0.68 g ที่ 285 มม., 0.54 g ที่ 450 มม., 0.44 g ที่ 640 มม."></svg></div>
+        <div class="legend">
+          <span style="color:var(--eb)"><i class="sw"></i>เกณฑ์ทิ่ม (เบรกเกินนี้ล้อหลังยก)</span>
+          <span style="color:var(--limit)"><i class="sw dash"></i>หยุดฉุกเฉิน ล้อลื่นที่ ~0.44 g</span>
+          <span style="color:var(--sky)"><i class="sw"></i>เฟิร์มแวร์จำกัด</span>
+          <span>วงกลมกลวง = ค่าที่วัดได้ในเทสต์</span>
+        </div>
+      </div>
+      <div class="panel ctl">
+        <label for="zh">ลองเลื่อนความสูงลิฟต์</label>
+        <div class="zh-val"><span id="zhOut">450</span><small>มม.</small></div>
+        <input type="range" id="zh" min="285" max="640" step="5" value="450" aria-describedby="zhHelp">
+        <dl class="read">
+          <div><dt>เกณฑ์ทิ่ม</dt><dd id="rTip">–</dd></div>
+          <div><dt id="rCapL">เฟิร์มแวร์ยอมให้ชะลอ</dt><dd id="rCap">–</dd></div>
+          <div><dt>เผื่อเมื่อเบรกตามเฟิร์มแวร์</dt><dd id="rM1">–</dd></div>
+          <div><dt>เผื่อถ้าหยุดฉุกเฉิน</dt><dd id="rM2">–</dd></div>
+        </dl>
+        <p class="note" id="zhHelp">เส้นเกณฑ์ทิ่มคำนวณจาก (228 − 93) ÷ ความสูงจุดศูนย์ถ่วง ซึ่งในโมเดลอยู่ที่ 198 มม. เมื่อยก 285 และ 306 มม. เมื่อยก 640 ระหว่างนั้นประมาณเป็นเส้นตรง</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="load">
+  <div class="wrap">
+    <div class="head">
+      <h2>น้ำหนักลงล้อ</h2>
+      <p>หน้าหนักโดยตั้งใจ เพราะกองที่ถือยื่นไปข้างหน้า 535 มม. แต่ล้อหลังยังรับราว 30 N ต่อล้อ ทุกล้อจึงยังยึดพื้นและขับได้</p>
+    </div>
+    <div class="body load">
+      <div class="panel rise-in" style="display:grid;place-items:center">
+        <svg id="wheelSvg" viewBox="-380 -420 760 800" role="img" aria-label="มุมมองจากด้านบน แรงที่ล้อทั้งสี่"></svg>
+      </div>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="เลือกสภาพ">
+          <span class="seg-ind" id="segInd"></span>
+          <button type="button" aria-pressed="true" data-i="0">แผ่นพับ ว่าง</button>
+          <button type="button" aria-pressed="false" data-i="1">แผ่นกาง ว่าง</button>
+          <button type="button" aria-pressed="false" data-i="2">ถือ EB ยก 285</button>
+          <button type="button" aria-pressed="false" data-i="3">ถือ EB ยก 640</button>
+        </div>
+        <p class="note" id="loadDesc" style="margin-top:14px">–</p>
+        <div class="meters">
+          <div class="meter"><div class="top"><span>ล้อหน้ารับ</span><b id="mFront">–</b></div><div class="track"><i id="tFront"></i></div></div>
+          <div class="meter"><div class="top"><span>ล้อซ้ายรับ</span><b id="mLeft">–</b></div><div class="track"><i class="blue" id="tLeft"></i></div></div>
+        </div>
+        <div class="kv">
+          <div><span>จุดศูนย์ถ่วง หน้าจากกลางหุ่น</span><b id="kX">–</b></div>
+          <div><span>จุดศูนย์ถ่วง สูงจากพื้น</span><b id="kZ">–</b></div>
+          <div><span>รวม 4 ล้อ</span><b id="kSum">–</b></div>
+          <div><span>ล้อวัดระยะ 2 ล้อ</span><b>12 N</b></div>
+        </div>
+        <p class="note" style="margin-top:18px">หุ่น 21.1 กก. กอง EB 2 ชั้น 1.2 กก. ล้อแตะพื้นที่ ±228 มม. จากกลางหุ่น จุดในภาพคือจุดรวมแรงที่ล้อ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="speed">
+  <div class="wrap">
+    <div class="head">
+      <h2>เร็วจริงแค่ไหน</h2>
+      <p>X-drive วางล้อเอียง 45° วิ่งหน้าหรือข้างได้เร็วกว่าขอบล้อ √2 เท่า แต่สนามยาว 12 ม. และเร่ง 4 m/s² ต้องใช้ราว 1 ม. กว่าจะถึง 3 m/s เวลาจริงในแมตช์จึงขึ้นกับการเร่งและเบรกมากกว่าความเร็วสูงสุด</p>
+    </div>
+    <div class="body speed">
+      <div class="panel rise-in">
+        <div class="bars">
+          <div class="bar"><div class="lab">ขอบล้อ <span>388 rpm ที่ 22.2 V</span></div><div class="tr"><i style="--v:2.58"></i></div><b>2.58</b></div>
+          <div class="bar"><div class="lab">X-drive วิ่งหน้า/ข้าง <span>ตัวเปล่า ทฤษฎี</span></div><div class="tr"><i style="--v:3.65"></i></div><b>3.65</b></div>
+          <div class="bar"><div class="lab">แบตตกเหลือ 21 V <span>ตัวเปล่า ทฤษฎี</span></div><div class="tr"><i style="--v:3.45"></i></div><b>3.45</b></div>
+          <div class="bar"><div class="lab">วิ่งทแยง <span>ล้อคู่หนึ่งหมุนเปล่า</span></div><div class="tr"><i style="--v:2.58"></i></div><b>2.58</b></div>
+          <div class="bar"><div class="lab">ในจำลอง <span>สั่ง 3 m/s ตามขีดเฟิร์มแวร์</span></div><div class="tr"><i class="hl" style="--v:2.92"></i></div><b>2.92</b></div>
+          <div class="bar"><div class="lab">ของจริงที่คาด <span>มีแรงต้านลูกกลิ้ง ไดรเวอร์ แบตตก</span></div><div class="tr"><i class="rng" style="--a:2.5;--b:2.9"></i></div><b>2.5–2.9</b></div>
+        </div>
+        <div class="axis"><div><span>0</span><span>1</span><span>2</span><span>3</span><span>4 m/s</span></div><span></span></div>
+      </div>
+      <div class="panel">
+        <div class="drive">
+          <div><span>วิ่งตรง 8.76 ม.</span><b>3.69 วิ</b></div>
+          <div><span>ไถลข้าง 3.35 ม.</span><b>2.90 วิ</b></div>
+          <div><span>จอดค้าง 0.5 วิ แล้วคลาด</span><b>1.3–2.4 มม.</b></div>
+          <div><span>เร่ง/เบรกสูงสุด (ล้อยึดพื้น)</span><b>~0.44 g</b></div>
+          <div><span>แบต 21 V ยังวิ่งได้</span><b>2.91 m/s</b></div>
+        </div>
+        <p class="note" style="margin-top:14px">ขีดเร่งมาจากแรงยึดเกาะ: แรงของแต่ละล้อทำมุม 45° กับทิศวิ่ง ได้ราว μ × g × cos 45° = 0.42 g ที่ μ 0.6 ใกล้กับที่วัดได้ 0.44 g</p>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="panel">
+        <h3><span class="chip pass">ข้อดี</span></h3>
+        <ul>
+          <li>วิ่งได้ทุกทิศ เร็วพอกันทั้งหน้าและข้าง ช่วยตอนจัดตำแหน่งที่ Storage ตาราง Sky และ TA</li>
+          <li>ทางตรงเร็วกว่าล้อตรง √2 เท่าด้วยมอเตอร์เดียวกัน ทั้ง 4 มอเตอร์ช่วยกันทุกทิศ</li>
+          <li>ล้ออะลูมิเนียมรับ 30 กก. ต่อล้อ ล้อที่หนักสุดรับแค่ราว 8.3 กก.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3><span class="chip limit">ข้อเสีย</span></h3>
+        <ul>
+          <li>แรงดันต่อมอเตอร์เหลือราว 71% (cos 45°) ดันสู้หุ่นอื่นไม่ดี แต่กติกานี้ไม่ต้องดันกัน</li>
+          <li>ลูกกลิ้ง Ø19 มม. เล็ก ข้ามขอบในแนวลูกกลิ้งด้วยรัศมี 9.5 มม. ต้องดูรอยต่อทางลาดกับ TA ของสนามจริง</li>
+          <li>ล้อ omni ลื่นตามแนวลูกกลิ้งตลอด ต้องใช้ล้อวัดระยะ X/Y แยก (มีแล้ว)</li>
+        </ul>
+      </div>
+      <p class="sum"><b>สรุป:</b> ล้อ Nexus 127 มม. แบบ omni แถวคู่ใน X-drive เหมาะกับงานนี้ สนามเรียบ ทางลาด 9.7° ขึ้นได้ในจำลอง ไม่ต้องดันกัน และต้องจัดตำแหน่งแม่น แต่ต้องวัดแรงเสียดทานของลูกกลิ้งกับพื้นสีจริงก่อนเชื่อตัวเลขเบรก</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="realism">
+  <div class="wrap">
+    <div class="head">
+      <h2>ทำให้สมจริงก่อนเชื่อตัวเลข</h2>
+      <p>คลิปรอบแรกดูเหมือนชิ้นส่วนทะลุกัน จึงวัดการจมด้วยสามเหลี่ยมจริงของ mesh ทุกชิ้นทุก 0.5 วิ แล้วแก้ทีละสาเหตุ เรียงจากหนักไปเบา</p>
+    </div>
+    <div class="body">
+      <div class="panel rise-in">
+        <div class="tscroll">
+          <table class="fix">
+            <thead><tr><th>ปัญหา</th><th>ก่อน</th><th>หลัง</th><th>แก้อย่างไร</th></tr></thead>
+            <tbody>
+              <tr><td>แถบโฟม Sky อ่อนเกิน ยุบจนสุดแล้วไถลเข้าแผ่น</td><td>จม 14.3 มม.</td><td>0</td><td class="note">สปริง 15 kN/m (EVA + ผนังกล่อง) และวาดโฟมให้ยุบตามสปริง</td></tr>
+              <tr><td>ผิวยางนิ่ม กล่อง Sky จมเข้าผิว</td><td>2.4–3 มม.</td><td>&lt; 2 มม.</td><td class="note">contact ผิวยางแข็งขึ้น</td></tr>
+              <tr><td>ล้อวัดระยะติดแข็งกับตัวถัง จมลง TA ตรงสันทางลาด</td><td>12 มม.</td><td>0</td><td class="note">แยกเป็นชิ้นบนรางสปริง สัมผัสไม่มีแรงเสียดทาน</td></tr>
+              <tr><td>แคร่จมเสาตอนลิฟต์ลงสุด</td><td>2.2 มม.</td><td>&lt; 2 มม.</td><td class="note">อยู่ที่ขอบเกณฑ์ รอบสุดท้ายผ่าน</td></tr>
+              <tr><td>ล็อกปากคีบแล้วแรงหนีบคลาย กอง EB ไถลไปข้างหน้า</td><td>17 N, ไถล ~40 มม.</td><td>30 N ตลอดทาง</td><td class="note">ล็อกที่ “ตำแหน่ง + แรง ÷ ความแข็ง” กองขยับในปากเหลือ 9–11 มม.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="foot">
+        <div class="panel">
+          <h3>ตัวเลขของหุ่นที่แก้</h3>
+          <ul class="facts">
+            <li>ตารางมวลนับล้อวัดระยะเกินไป 0.9 กก. และล้อ omni น้อยไป (0.30 → 0.48 กก. ต่อล้อ)</li>
+            <li>มวลเกินอยู่ด้านหน้าจึงบังปัญหา เกณฑ์ทิ่มจริงคือ 0.59 g ซึ่งไม่ผ่าน</li>
+            <li>เพิ่มตุ้มถ่วงเหล็ก 2.66 → 2.91 กก. ได้ 0.60 g ผ่าน</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>ระยะเหลือบน TA</h3>
+          <p class="note">ตัวเลขเดิม ~19 มม. มาจากกองที่ไถลเพราะแรงหนีบคลาย ของจริงเหลือรวม ~52 มม. จึงย้ายจุดจอดไปตรงกลาง ได้ 26.5 มม. ฝั่งกล่อง และ 25.8 มม. ฝั่งล้อหลัง</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="sweep">
+  <div class="wrap">
+    <div class="head">
+      <h2>ถ้าค่าที่เดาไว้ผิดล่ะ</h2>
+      <p>แรงเสียดทาน ความแข็งโฟม และตำแหน่งที่หุ่นรู้ เป็นค่าที่เดา จึงรันรอบงานเต็ม Sky ทั้งคอลัมน์ Mustika และเบรกซ้ำ โดยเปลี่ยนทีละค่า 18 เคส ผ่านทุกข้อ 15 เคส</p>
+    </div>
+    <div class="body">
+      <div class="sweep" id="sweepGrid"></div>
+      <div class="lessons">
+        <div class="panel">
+          <h3>ตำแหน่งต้องแม่นกว่า ±10 มม.</h3>
+          <p class="note">2 เคสที่ไม่ผ่านมาจากตำแหน่งคลาด 20 มม. ตอนจัดเลน Mustika ลูกคลาดเลน 11–12 มม. (เกณฑ์ 10) แต่ยังหนีบ ยก และถือได้</p>
+        </div>
+        <div class="panel">
+          <h3>แถบโฟมต้องยุบได้พอ</h3>
+          <p class="note">ปากเดียวหนีบ EB 2 ก้อน ถ้าก้อนบนแคบกว่า 6 มม. และแถบแข็ง 60 kN/m ก้อนบนหลุด ต้องการแถบที่ยุบได้ 3–4 มม. ต่อข้างที่แรงไม่เกิน 20 N (ไม่เกินราว 15 kN/m) หรือใส่สปริงอัดหลังโฟมแต่ละแถบ</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="materials">
+  <div class="wrap">
+    <div class="head">
+      <h2>วัสดุและชิ้นส่วน</h2>
+      <p>กลไกบนหนัก 10.65 กก. รวมตุ้มถ่วง ชิ้นที่หนักที่สุดคือแผ่นคีบ รองลงมาคือเสาโปรไฟล์ 2040</p>
+    </div>
+    <div class="body mat">
+      <div class="panel">
+        <dl class="mlist">
+          <div><dt>แผ่นคีบ</dt><dd>รังผึ้งอะลูมิเนียม 10 มม. ผิว 0.3 มม. ติดแถบโฟม EVA 15 มม. หุ้มผิวยาง เฉพาะจุดที่แตะกล่อง แต่ละแถบยุบแยกกัน</dd></div>
+          <div><dt>ลิฟต์</dt><dd>เสา cascade 2 ท่อน โปรไฟล์ 2040 และ 2020 วิ่งบน V-wheel ดึงด้วยเชือก Dyneema 2 มม. จากมอเตอร์ GIM6010-8 ยกได้สูงสุด 640 มม.</dd></div>
+          <div><dt>ปากคีบ</dt><dd>เกลียว T8×2 ซ้าย-ขวา บนราง MGN12 ขับด้วย JGB37-520 จำกัดกระแสให้หนีบ 60 N เกลียวล็อกตัวเองได้ (มุม 5.2°)</dd></div>
+          <div><dt>บานพับแผ่น EB</dt><dd>เซอร์โว 35 kg·cm ผ่านสายพาน GT2 2:1 ได้ 6.9 N·m ที่แผ่น ใช้จริงสูงสุด 1.8 N·m</dd></div>
+          <div><dt>แผ่น Sky</dt><dd>สปริงบิดกับขอเกี่ยว กางครั้งเดียวตอนเริ่มเกม</dd></div>
+          <div><dt>ตุ้มถ่วง</dt><dd>เหล็ก 2.91 กก. ขนาด 58 × 68 × 94 มม. วางต่ำด้านหลัง</dd></div>
+          <div><dt>ฐาน</dt><dd>ล้อ Nexus 127 มม. omni อะลูมิเนียมแถวคู่ 4 ล้อ แบบ X-drive มอเตอร์ GIM6010-8 แบต 6S 22.2 V</dd></div>
+          <div><dt>เซนเซอร์</dt><dd>ToF VL53L1X 2 ตัว และล้อวัดระยะ X/Y บนรางสปริง</dd></div>
+        </dl>
+        <div class="mass">
+          <div class="meter"><div class="top"><span>น้ำหนักทั้งตัว เทียบเป้า 25 กก.</span><b class="num">21.1 กก.</b></div></div>
+          <div class="stack" role="img" aria-label="ฐานและส่วนอื่น 10.45 กก., กลไกบน 7.74 กก., ตุ้มถ่วง 2.91 กก., เหลือ 3.9 กก. ถึงเป้า">
+            <i class="a" style="width:41.8%"></i><i class="b" style="width:30.96%"></i><i class="c" style="width:11.64%"></i>
+          </div>
+          <div class="mkeys">
+            <span><i style="background:var(--ink-2)"></i>ฐานและส่วนอื่น 10.45</span>
+            <span><i style="background:var(--eb)"></i>กลไกบน 7.74</span>
+            <span><i style="background:var(--limit)"></i>ตุ้มถ่วง 2.91</span>
+            <span><i style="background:var(--surface-2)"></i>เหลือถึงเป้า 3.9</span>
+          </div>
+        </div>
+      </div>
+      <div style="min-width:0">
+        <div class="panel">
+          <div class="tscroll">
+            <table>
+              <thead><tr><th>รายการ (กลไกบน)</th><th class="n">จำนวน</th><th class="n">≈ บาท</th></tr></thead>
+              <tbody>
+                <tr><td>GIM6010-8 + GDS68 (ลิฟต์)</td><td class="n">1</td><td class="n">3,700</td></tr>
+                <tr><td>JGB37-520 24 V + encoder</td><td class="n">2</td><td class="n">900</td></tr>
+                <tr><td>เกลียว T8×2 ซ้าย-ขวา + นัท + ลูกปืน</td><td class="n">2</td><td class="n">1,100</td></tr>
+                <tr><td>ราง MGN12 + บล็อก</td><td class="n">2</td><td class="n">1,300</td></tr>
+                <tr><td>โปรไฟล์ 2040 ~1.4 ม. + 2020 ~2.6 ม.</td><td class="n">1 ชุด</td><td class="n">700</td></tr>
+                <tr><td>V-wheel + สเปเซอร์เยื้องศูนย์</td><td class="n">~24</td><td class="n">1,200</td></tr>
+                <tr><td>Dyneema 2 มม. + รอก + spool</td><td class="n">1 ชุด</td><td class="n">500</td></tr>
+                <tr><td>รังผึ้ง 10 มม. ~0.45 ตร.ม. + EVA + ผิวยาง</td><td class="n">1 ชุด</td><td class="n">1,500</td></tr>
+                <tr><td>บานพับ (ลูกปืนหน้าแปลน + สลัก)</td><td class="n">4 ชุด</td><td class="n">500</td></tr>
+                <tr><td>สปริงบิด + ขอเกี่ยว (แผ่น Sky)</td><td class="n">2 ชุด</td><td class="n">150</td></tr>
+                <tr><td>เซอร์โว 35 kg·cm + พูลเลย์ 20T/40T + สายพาน</td><td class="n">2 ชุด</td><td class="n">1,200</td></tr>
+                <tr><td>สายพาน GT2 + พูลเลย์ (ปากคีบ)</td><td class="n">2 ชุด</td><td class="n">300</td></tr>
+                <tr><td>VL53L1X</td><td class="n">2</td><td class="n">500</td></tr>
+                <tr><td>ไดรเวอร์ DC 2 ช่อง</td><td class="n">1</td><td class="n">300</td></tr>
+                <tr><td>ตุ้มถ่วงเหล็ก 2.91 กก.</td><td class="n">1</td><td class="n">200</td></tr>
+                <tr><td>สายไฟ ขั้วต่อ</td><td class="n">1</td><td class="n">300</td></tr>
+                <tr class="total"><td>รวม</td><td class="n"></td><td class="n">≈ 14,350</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note price-note">ราคาประมาณ ยังไม่ได้เช็คราคาจริง ไม่รวมฐานและล้อ</p>
+        </div>
+        <figure class="frame shot"><img src="media/shot_start.png" alt="หุ่นพับแผ่นตอนเริ่มเกม อยู่ในกรอบ 677 × 686 × 698 มม." loading="lazy"></figure>
+        <p class="frame-cap">ท่าเริ่มเกม แผ่นพับนอนเหนือฐาน 677 × 686 × 698 มม.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="next">
+  <div class="wrap">
+    <div class="head">
+      <h2>ต้องวัดจากของจริงก่อนเชื่อ</h2>
+      <p>การจำลองบอกได้ว่าแบบนี้น่าจะใช้ได้ แต่บางค่ายังเป็นค่าที่เดา ต้องวัดจากชิ้นงานจริง</p>
+    </div>
+    <div class="body">
+      <ul class="todo">
+        <li><b>แรงเสียดทานลูกกลิ้งกับพื้นสี</b><span>จำลองเดา 0.6 ซึ่งกำหนดเบรกสูงสุดราว 0.44 g</span></li>
+        <li><b>ความแข็งแถบโฟม</b><span>แรงที่ยุบ 3–4 มม. ต้องการไม่เกินราว 15 kN/m ต่อแถบ</span></li>
+        <li><b>ความกว้าง Earth Block จริง</b><span>วัดหลายก้อน ดูว่าต่างกันเกิน 6 มม. ไหม</span></li>
+        <li><b>ชั่งทีละล้อ</b><span>หาจุดศูนย์ถ่วงจริง เทียบหน้า 57% ตอนว่าง และ 70% ตอนถือ EB</span></li>
+        <li><b>เบรกจริงที่ลิฟต์สูงสุด</b><span>ยืนยันกฎ 2.5 m/s² เมื่อยกเกิน 450 มม.</span></li>
+        <li><b>ข้ามรอยต่อทางลาดกับ TA</b><span>ลูกกลิ้งรัศมี 9.5 มม. ต้องข้ามขอบให้ได้</span></li>
+        <li><b>แรงบิด JGB37 ที่ 24 V</b><span>เกลียวต้องการ 0.064 N·m เทียบ rated ~0.1 N·m ต้องเทสต์บนโต๊ะ</span></li>
+        <li><b>ทีมน้ำเงิน</b><span>ทุกเทสต์เป็นทางของทีมแดง ต้องรันซ้ำแบบกลับด้าน</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>จำลองด้วย MuJoCo 4.0.1 ฟิสิกส์ 2 kHz หุ่นสร้างจาก CAD ชุดเดียวกับที่ใช้ใน Unity (20 ชิ้นส่วนเคลื่อนที่ มวลและความเฉื่อยต่อชิ้น) สนามดึงจากฉาก Unity</p>
+    <p>ข้อจำกัด: กล่องเป็นวัตถุแข็ง ส่วนกล่องลูกฟูกจริงยุบได้ ค่าแรงเสียดทานและความแข็งโฟมเป็นค่าที่เดา หุ่นรู้ตำแหน่งตัวเองตรงทุกครั้งยกเว้นเคส pose error และทดสอบเฉพาะทีมแดง</p>
+    <p>ข้อมูลจากไฟล์ออกแบบ TR-Upper-v2-Design.md และ log การจำลอง วันที่ 2 ธันวาคม 2026</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero video: no autoplay for reduced motion ---------- */
+  const hv = $('#heroVid');
+  if (reduce) { hv.removeAttribute('autoplay'); hv.pause(); hv.controls = true; }
+  else { const p = hv.play(); if (p) p.catch(() => { hv.controls = true; }); }   // autoplay refused: show the player
+
+  /* ---------- nav: mark the section in view ---------- */
+  const navLinks = [...document.querySelectorAll('.links a')];
+  const linkFor = Object.fromEntries(navLinks.map(a => [a.getAttribute('href').slice(1), a]));
+  const navObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    navLinks.forEach(x => x.removeAttribute('aria-current'));
+    const a = linkFor[e.target.id];
+    if (a) a.setAttribute('aria-current', 'true');
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('header.hero, section.sec').forEach(s => navObs.observe(s));
+
+  /* ---------- clips carousel ---------- */
+  // [file id, title, test, state, caption, seconds]
+  const CLIPS = [
+    ['01_start_deploy', 'เริ่มเกม กางแผ่น', 'รอบงานเต็ม', 'pass', 'อยู่ในกรอบ 677 × 686 × 698 มม. ยกแคร่ 30 มม. แล้วแผ่นกาง', 8],
+    ['02_sky_pick', 'หยิบ Sky จากตาราง', 'รอบงานเต็ม', 'pass', 'เข้าจากด้านตะวันตก หนีบ 60 N Sky ก้อนข้างๆ ขยับ 0.0 มม.', 22],
+    ['03_storage_pick', 'หยิบ Earth Block 2 ชั้น', 'รอบงานเต็ม', 'pass', 'หนีบก้อนละ 30 N แล้วยกก้นกองลอย 108 มม. เตรียมขึ้นทางลาด', 9],
+    ['04_ramp_transfer', 'ขึ้นทางลาด วางบน TA', 'รอบงานเต็ม', 'pass', 'ห่างทางลาดอย่างน้อย 22 มม. ล้อทั้ง 4 บน TA วางครบ 3 ก้อน แล้วถอยลง', 18],
+    ['07_sky_reach', 'Sky ทั้งคอลัมน์ตะวันตก', 'Sky ทั้งคอลัมน์', 'pass', 'SW, W-กลาง, NW หยิบ ยก วางคืนคลาด 0.9–1.0 มม.', 36],
+    ['06_mustika', 'หยิบ Mustika จากเสา', 'Mustika', 'pass', 'หนีบ 60 N ก้นลูก 523 มม. พ้นขอบหลุม 21 มม. แล้วถอยออก', 13],
+    ['05a_brake_firmware', 'เบรกตามเฟิร์มแวร์ 4 m/s²', 'เบรก', 'pass', 'ถือ EB 2 ชั้นจาก 2.9 m/s ได้จริง 3.10 m/s² ล้อยก 1 มม.', 12],
+    ['05b_brake_panic', 'หยุดฉุกเฉิน', 'เบรก', 'pass', 'สั่งล้อหยุดทันที ได้ 4.29 m/s² (0.44 g) ล้อยก 2 มม. กองไม่หลุด', 12],
+    ['05d_brake_firmware_top', 'ยกสุด เบรกตามกฎ 2.5 m/s²', 'เบรก', 'pass', 'ได้ 2.21 m/s² ล้อยก 0 มม.', 5],
+    ['05c_brake_panic_top', 'ยกสุด หยุดฉุกเฉิน', 'เบรก', 'limit', 'ลองเกินกฎ: 0.43 g ล้อหลังยก 13 มม. ก้ม 0.9° ไม่ล้ม กองไม่หลุด', 11],
+    ['08_tip_ramp', 'ทิ่มบนทางลาด', 'ทิ่ม', 'pass', 'ขึ้นทางลาดเฉียงก้ม 9.7° ล้อยก 2 มม. ถอยลงแล้วหยุดฉุกเฉิน ล้อยก 3 มม.', 13],
+    ['09_drive', 'วิ่ง ไถลข้าง หมุน', 'วิ่ง', 'pass', 'สูงสุด 2.92 m/s จอดค้างแล้วคลาด 1.3–2.4 มม.', 22]
+  ];
+  const reel = $('#reel');
+  CLIPS.forEach(([id, title, test, st, cap, sec], i) => {
+    const f = document.createElement('figure');
+    f.className = 'slide';
+    f.innerHTML = `<div class="frame v"><video controls muted playsinline preload="none" poster="media/poster_${id}.jpg" src="media/clip_${id}.mp4" aria-label="${title}"></video></div>`
+      + `<figcaption><div class="row"><h3>${title}</h3><span class="chip ${st}">${test}${st === 'limit' ? ' LIMIT' : ''}</span><span class="dur">${sec} วิ</span></div><p>${cap}</p></figcaption>`;
+    reel.appendChild(f);
+  });
+  const slides = [...reel.children];
+  const count = $('#reelCount'), prev = $('#prev'), next = $('#next');
+  let cur = 0, timer;
+  const show = i => {
+    cur = i;
+    count.textContent = `${i + 1} / ${slides.length}`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    slides.forEach((s, k) => s.classList.toggle('away', k !== i));
+  };
+  const go = i => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    reel.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    show(i);
+  };
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  reel.addEventListener('keydown', e => {
+    if (e.target.tagName === 'VIDEO') return;   // let the player use its own arrow keys
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+  });
+  reel.addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      let best = 0, d = Infinity;
+      slides.forEach((s, k) => { const dd = Math.abs(s.offsetLeft - slides[0].offsetLeft - reel.scrollLeft); if (dd < d) { d = dd; best = k; } });
+      if (best !== cur) show(best);
+    }, 90);
+  }, { passive: true });
+  const slideObs = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) e.target.querySelector('video').pause(); }),
+    { root: reel, threshold: 0.4 });
+  slides.forEach(s => slideObs.observe(s));
+  show(0);
+
+  /* ---------- brake / tip chart ---------- */
+  const svg = $('#tipChart');
+  const X0 = 64, X1 = 612, Y0 = 22, Y1 = 300, ZMIN = 250, ZMAX = 680, GMAX = 0.8;
+  const sx = z => X0 + (z - ZMIN) / (ZMAX - ZMIN) * (X1 - X0);
+  const sy = g => Y1 - g / GMAX * (Y1 - Y0);
+  // tip limit = (228 - 93) / CoG height; CoG height 198 mm at z_h 285 and 306 mm at z_h 640 (MuJoCo), linear between
+  const tipG = z => 135 / (198 + (z - 285) * (306 - 198) / (640 - 285));
+  const capMs2 = z => (z > 450 ? 2.5 : 4);
+  const G = 9.81, GRIP = 0.44;
+  [0, 0.2, 0.4, 0.6, 0.8].forEach(g => {
+    mk('line', { class: 'grid', x1: X0, x2: X1, y1: sy(g), y2: sy(g) }, svg);
+    mk('text', { x: X0 - 10, y: sy(g) + 4, 'text-anchor': 'end' }, svg, g === 0 ? '0' : `${g.toFixed(1)} g`);
+  });
+  [300, 400, 500, 600].forEach(z => mk('text', { x: sx(z), y: Y1 + 22, 'text-anchor': 'middle' }, svg, z));
+  mk('text', { x: X1, y: Y1 + 46, 'text-anchor': 'end' }, svg, 'ความสูงลิฟต์ z_h (มม.)');
+  mk('line', { class: 'grid', x1: sx(450), x2: sx(450), y1: Y0, y2: Y1, 'stroke-dasharray': '2 5' }, svg);
+  mk('text', { x: sx(450) + 6, y: Y0 + 12 }, svg, 'กฎเปลี่ยนที่ 450');
+  // margin between the tip curve and the grip line
+  const zs = []; for (let z = 285; z <= 640; z += 5) zs.push(z);
+  const tipPts = zs.map(z => `${sx(z).toFixed(1)},${sy(tipG(z)).toFixed(1)}`);
+  mk('polygon', { class: 'gap', points: tipPts.join(' ') + ` ${sx(640)},${sy(GRIP)} ${sx(285)},${sy(GRIP)}` }, svg);
+  mk('polyline', { class: 'grip', points: `${sx(285)},${sy(GRIP)} ${sx(640)},${sy(GRIP)}` }, svg);
+  mk('path', { class: 'cap', d: `M${sx(285)},${sy(4 / G)} H${sx(450)} V${sy(2.5 / G)} H${sx(640)}` }, svg);
+  mk('polyline', { class: 'tip', points: tipPts.join(' ') }, svg);
+  [[285, 0.68], [450, 0.54], [640, 0.44]].forEach(([z, g]) => {
+    mk('circle', { class: 'pt', cx: sx(z), cy: sy(g), r: 5 }, svg);
+    mk('text', { class: 'lbl-strong', x: sx(z) + (z === 640 ? -8 : 8), y: sy(g) - 12, 'text-anchor': z === 640 ? 'end' : 'start' }, svg, `${g.toFixed(2)} g`);
+  });
+  // measured in the tests: firmware brake (hollow blue), panic stop (hollow amber)
+  [[285, 3.10 / G], [640, 2.21 / G]].forEach(([z, g]) => mk('circle', { class: 'meas-cap', cx: sx(z), cy: sy(g), r: 5 }, svg));
+  [[285, 4.29 / G], [640, 0.43]].forEach(([z, g]) => mk('circle', { class: 'meas-grip', cx: sx(z), cy: sy(g), r: 5 }, svg));
+  mk('text', { x: sx(640) - 10, y: sy(0.43) + 24, 'text-anchor': 'end' }, svg, 'ยกสุด หยุดฉุกเฉิน: ล้อหลังยก 13–15 มม.');
+  const curG = mk('g', { class: 'cur-g' }, svg);
+  mk('line', { class: 'cur', x1: 0, x2: 0, y1: Y0, y2: Y1 }, curG);
+  const curTip = mk('circle', { r: 7, fill: 'var(--eb)', stroke: 'var(--surface)', 'stroke-width': 3 }, curG);
+  const curCap = mk('circle', { r: 7, fill: 'var(--sky)', stroke: 'var(--surface)', 'stroke-width': 3 }, curG);
+  const zh = $('#zh');
+  const setZ = () => {
+    const z = +zh.value, tip = tipG(z), cap = capMs2(z) / G, m1 = tip - cap, m2 = tip - GRIP;
+    curG.style.transform = `translateX(${sx(z)}px)`;
+    curTip.setAttribute('cy', sy(tip));
+    curCap.setAttribute('cy', sy(cap));
+    $('#zhOut').textContent = z;
+    $('#rTip').textContent = `${tip.toFixed(2)} g`;
+    $('#rCapL').textContent = `เฟิร์มแวร์ให้ชะลอ ${capMs2(z)} m/s²`;
+    $('#rCap').textContent = `${cap.toFixed(2)} g`;
+    $('#rM1').textContent = `+${m1.toFixed(2)} g`;
+    const r2 = $('#rM2');
+    r2.textContent = m2 < 0.02 ? '≈ 0 (LIMIT)' : `+${m2.toFixed(2)} g`;
+    r2.className = m2 < 0.02 ? 'limit' : '';
+  };
+  zh.addEventListener('input', setZ);
+  setZ();
+
+  /* ---------- wheel loads (top view, front up) ---------- */
+  const LOADS = [
+    { d: 'ว่าง แผ่นพับ ลิฟต์ต่ำสุด', fl: 60.0, fr: 51.4, bl: 40.8, br: 42.5, front: 57, left: 52, cx: 36, cz: 137 },
+    { d: 'ว่าง แผ่นกาง', fl: 67.4, fr: 58.4, bl: 33.5, br: 35.3, front: 65, left: 52, cx: 67, cz: 149 },
+    { d: 'ถือ EB 2 ชั้น ลิฟต์ z_h 285 มม. (ท่าขนของ)', fl: 81.3, fr: 63.4, bl: 30.4, br: 31.3, front: 70, left: 54, cx: 93, cz: 198 },
+    { d: 'ถือ EB 2 ชั้น ลิฟต์ z_h 640 มม. (ยกสุด)', fl: 81.6, fr: 62.3, bl: 30.5, br: 32.0, front: 70, left: 54, cx: 93, cz: 306 }
+  ];
+  const W = [['fl', -228, -228, 45, 'หน้าซ้าย'], ['fr', 228, -228, -45, 'หน้าขวา'], ['bl', -228, 228, -45, 'หลังซ้าย'], ['br', 228, 228, 45, 'หลังขวา']];
+  const ws = $('#wheelSvg');
+  mk('rect', { x: -300, y: -300, width: 600, height: 600, rx: 44, fill: 'var(--surface-2)', stroke: 'var(--line)', 'stroke-width': 2 }, ws);
+  mk('path', { d: 'M0,-395 l-16,26 h32 z', fill: 'var(--ink-2)' }, ws);
+  mk('text', { x: 0, y: -330, 'text-anchor': 'middle', fill: 'var(--ink-2)', 'font-size': 24 }, ws, 'หน้า');
+  mk('line', { x1: -60, x2: 60, y1: 0, y2: 0, stroke: 'var(--line)', 'stroke-width': 2 }, ws);
+  mk('line', { x1: 0, x2: 0, y1: -60, y2: 60, stroke: 'var(--line)', 'stroke-width': 2 }, ws);
+  const R0 = 80, K = 8.6;   // bubble area proportional to load
+  const bubs = {}, nums = {};
+  W.forEach(([k, x, y, rot, name]) => {
+    const g = mk('g', { transform: `translate(${x},${y})` }, ws);
+    mk('rect', { x: -22, y: -63, width: 44, height: 127, rx: 14, fill: 'var(--ink-2)', opacity: 0.35, transform: `rotate(${rot})` }, g);
+    bubs[k] = mk('circle', { class: 'bub', r: R0, fill: 'var(--eb)', 'fill-opacity': 0.16, stroke: 'var(--eb)', 'stroke-width': 2.5 }, g);
+    nums[k] = mk('text', { y: 12, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 36, 'font-weight': 700 }, g, '');
+    mk('text', { y: y < 0 ? 118 : -104, 'text-anchor': 'middle', fill: 'var(--ink-2)', 'font-size': 20 }, g, name);
+  });
+  const dotG = mk('g', { class: 'dot-g' }, ws);
+  mk('circle', { r: 16, fill: 'var(--ink)', opacity: 0.12 }, dotG);
+  mk('circle', { r: 8, fill: 'var(--ink)' }, dotG);
+  const tween = (el, to, dec, suffix) => {
+    const from = parseFloat(el.dataset.v || to), t0 = performance.now(), dur = reduce ? 0 : 600;
+    el.dataset.v = to;
+    const step = now => {
+      const p = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (from + (to - from) * e).toFixed(dec) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const segBtns = [...document.querySelectorAll('.seg button')];
+  const setLoad = i => {
+    const L = LOADS[i], S = L.fl + L.fr + L.bl + L.br;
+    segBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+    $('#segInd').style.transform = `translateX(${i * 100}%)`;
+    $('#loadDesc').textContent = L.d;
+    W.forEach(([k]) => {
+      bubs[k].style.transform = `scale(${(K * Math.sqrt(L[k]) / R0).toFixed(3)})`;
+      tween(nums[k], L[k], 0, '');
+    });
+    const x = 228 * ((L.fr + L.br) - (L.fl + L.bl)) / S, y = 228 * ((L.bl + L.br) - (L.fl + L.fr)) / S;
+    dotG.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    tween($('#mFront'), L.front, 0, '%');
+    tween($('#mLeft'), L.left, 0, '%');
+    $('#tFront').style.width = L.front + '%';
+    $('#tLeft').style.width = L.left + '%';
+    tween($('#kX'), L.cx, 0, ' มม.');
+    tween($('#kZ'), L.cz, 0, ' มม.');
+    tween($('#kSum'), S, 1, ' N');
+    $('#wheelSvg').setAttribute('aria-label', `มุมมองจากด้านบน ${L.d}: หน้าซ้าย ${L.fl} N หน้าขวา ${L.fr} N หลังซ้าย ${L.bl} N หลังขวา ${L.br} N`);
+  };
+  segBtns.forEach((b, i) => b.addEventListener('click', () => setLoad(i)));
+  setLoad(2);
+
+  /* ---------- sweep ---------- */
+  // [case, seed, ok, note]
+  const SWEEP = [
+    ['ค่าตั้งต้น', '', true, 'TA เหลือ 26.5 / 25.8 มม.'],
+    ['แรงเสียดทานยาง/โฟม 0.55', '', true, ''],
+    ['แรงเสียดทานยาง/โฟม 0.4', '', true, ''],
+    ['ตำแหน่งคลาด 10 มม.', 'seed 1', true, ''],
+    ['ตำแหน่งคลาด 10 มม.', 'seed 2', true, ''],
+    ['ตำแหน่งคลาด 10 มม.', 'seed 3', true, 'TA เหลือน้อยสุด 22.9 มม. ใน 3 seed'],
+    ['ตำแหน่งคลาด 20 มม.', 'seed 1', false, 'Mustika 5/6: ลูกคลาดเลน 11 มม. (เกณฑ์ 10) ยังหนีบและยกได้'],
+    ['ตำแหน่งคลาด 20 มม.', 'seed 2', false, 'Sky 10/11: วางคืนคลาด 15.3 มม. (เกณฑ์ 15) และ Mustika 5/6'],
+    ['ตำแหน่งคลาด 20 มม.', 'seed 3', true, 'TA เหลือ 18.0 มม.'],
+    ['หุ่นหนักขึ้น 20%', '', true, ''],
+    ['เซอร์โวพับ EB แรงบิด −30%', '', true, ''],
+    ['แรงหนีบเหลือ 40 N', '', true, ''],
+    ['Mustika นิ่มลง 10 kN/m', '', true, ''],
+    ['แถบโฟมอ่อน 4 kN/m', '', true, 'TA เหลือ 26.9 มม. เท่าเดิม'],
+    ['แถบโฟมแข็ง 60 kN/m', '', true, ''],
+    ['EB ก้อนบนแคบกว่า 6 มม.', '', true, 'แรงแบ่งไม่เท่า 51 / 9 N ยังถือได้แต่เผื่อน้อย'],
+    ['EB ก้อนบนแคบกว่า 6 มม. และโฟมแข็ง 60 kN/m', '', false, 'รอบงาน 15/17 เบรก 0/4: ก้อนบนไม่ถูกหนีบเลย'],
+    ['แบตตกเหลือ 21 V', '', true, 'ยังวิ่งถึง 2.91 m/s']
+  ];
+  const grid = $('#sweepGrid');
+  SWEEP.forEach(([name, seed, ok, note]) => {
+    const d = document.createElement('div');
+    d.className = 'case' + (ok ? '' : ' bad');
+    d.innerHTML = `<span class="chip ${ok ? 'pass' : 'fail'}">${ok ? 'ผ่านทุกข้อ' : 'ไม่ผ่านบางข้อ'}</span>`
+      + `<span class="t">${name}${seed ? ` <span class="d">${seed}</span>` : ''}</span>${note ? `<span class="d">${note}</span>` : ''}`;
+    grid.appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>
